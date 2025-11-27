@@ -1,0 +1,56 @@
+[project]
+name = "auto-e2e-test"
+version = "0.1.0"
+description = "Multi-layer service monitoring system with LLM-powered test generation"
+requires-python = ">=3.11"
+dependencies = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "playwright>=1.40.0",
+    "pyyaml>=6.0",
+    "psycopg2-binary>=2.9.9",
+    "sqlalchemy>=2.0.25",
+    "openai>=1.10.0",
+    "langchain>=0.1.0",
+    "langchain-openai>=0.0.2",
+    "langchain-google-genai>=3.1.0",
+    "google-genai>=1.51.0",
+    "faiss-cpu>=1.7.4",
+    "tiktoken>=0.5.2",
+    "boto3>=1.34.0",
+    "google-cloud-monitoring>=2.18.0",
+    "requests>=2.31.0",
+    "python-dotenv>=1.0.0",
+    "gradio>=4.0.0",
+    "cryptography>=42.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest-cov>=4.1.0",
+    "black>=24.1.0",
+    "ruff>=0.1.14",
+    "mypy>=1.8.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

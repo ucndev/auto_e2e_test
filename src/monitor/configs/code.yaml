@@ -1,0 +1,8 @@
+# Codeテスト監視設定
+# 必要に応じてpytestテストパスを追加してください
+
+targets: []
+
+# 例:
+# - test_path: "tests/test_storage.py"
+#   timeout: 30

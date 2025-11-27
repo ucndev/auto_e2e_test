@@ -1,0 +1,300 @@
+version: '3'
+
+vars:
+  PYTHON: .venv/bin/python
+  PYTEST: .venv/bin/pytest
+  PYTHONPATH: .
+
+env:
+  PYTHONPATH: "{{.PYTHONPATH}}"
+
+tasks:
+  # ====================
+  # セットアップ
+  # ====================
+  setup:
+    desc: プロジェクトの初期セットアップ
+    cmds:
+      - uv venv --python 3.11
+      - uv pip install -e ".[dev]"
+      - .venv/bin/playwright install chromium
+      - task db:init
+      - echo "セットアップ完了"
+
+  setup:dev:
+    desc: 開発環境のセットアップ（フル）
+    cmds:
+      - task setup
+      - cp .env.example .env 2>/dev/null || true
+      - echo "開発環境セットアップ完了。.envファイルを編集してAPIキーを設定してください。"
+
+  # ====================
+  # データベース
+  # ====================
+  db:init:
+    desc: データベースを初期化
+    cmds:
+      - "{{.PYTHON}} -c 'from src.storage.db import init_db; init_db()'"
+
+  db:reset:
+    desc: データベースをリセット（警告：全データ削除）
+    cmds:
+      - rm -f auto_e2e_test.db
+      - task db:init
+      - echo "データベースをリセットしました"
+
+  # ====================
+  # UI起動
+  # ====================
+  ui:
+    desc: Gradio UIを起動
+    cmds:
+      - "{{.PYTHON}} -m src.ui.gradio_app"
+
+  ui:dev:
+    desc: Gradio UIを開発モードで起動（リロード有効）
+    cmds:
+      - "{{.PYTHON}} -m src.ui.gradio_app --reload"
+
+  # ====================
+  # 監視実行
+  # ====================
+  monitor:all:
+    desc: すべての監視層を実行
+    cmds:
+      - "{{.PYTHON}} -m src.monitor.orchestrator"
+
+  monitor:cloud:
+    desc: Cloud層の監視を実行
+    cmds:
+      - "{{.PYTHON}} -m src.monitor.runners.cloud_runner"
+
+  monitor:service:
+    desc: Service層の監視を実行
+    cmds:
+      - "{{.PYTHON}} -m src.monitor.runners.service_runner"
+
+  monitor:network:
+    desc: Network層の監視を実行
+    cmds:
+      - "{{.PYTHON}} -m src.monitor.runners.network_runner"
+
+  monitor:code:
+    desc: Code層の監視を実行
+    cmds:
+      - "{{.PYTHON}} -m src.monitor.runners.code_runner"
+
+  monitor:business:
+    desc: Business層の監視を実行
+    cmds:
+      - "{{.PYTHON}} -m src.monitor.runners.business_runner"
+
+  # ====================
+  # シナリオ監視
+  # ====================
+  scenario:run:
+    desc: シナリオ監視を実行（URL必須）
+    cmds:
+      - "{{.PYTHON}} -c \"
+        from src.scenario_monitor.scenario_monitor import ScenarioMonitor;
+        monitor = ScenarioMonitor(model='{{.MODEL | default \"gpt-5.1\"}}');
+        report = monitor.run_sync(
+          site_url='{{.URL}}',
+          site_name='{{.NAME | default \"\"}}',
+        );
+        print(f'結果: {\"成功\" if report.overall_success else \"失敗\"}');
+        print(f'シナリオ数: {report.total_scenarios}');
+        \""
+    requires:
+      vars: [URL]
+
+  scenario:list:
+    desc: 登録済みシナリオサイト一覧を表示
+    cmds:
+      - "{{.PYTHON}} -c \"
+        from src.scenario_monitor.scenario_store import ScenarioStore;
+        store = ScenarioStore();
+        sites = store.list_sites();
+        for s in sites:
+          print(f'{s[\"name\"]} - {s[\"url\"]}');
+        \""
+
+  # ====================
+  # サイト監視
+  # ====================
+  site:list:
+    desc: 登録サイト一覧を表示
+    cmds:
+      - "{{.PYTHON}} -c \"
+        from src.browser_agent.site_config import SiteConfigManager;
+        config = SiteConfigManager();
+        sites = config.list_sites();
+        for s in sites:
+          print(f'{s.id[:8]}... | {s.name} | {s.url}');
+        \""
+
+  site:run:
+    desc: サイト監視を実行（SITE_ID必須）
+    cmds:
+      - "{{.PYTHON}} -c \"
+        from src.browser_agent.agent import SiteMonitorAgent, TaskType;
+        from src.browser_agent.site_config import SiteConfigManager;
+        config = SiteConfigManager();
+        site = config.get_site('{{.SITE_ID}}');
+        agent = SiteMonitorAgent(headless={{.HEADLESS | default \"True\"}});
+        result = agent.run_sync(url=site.url, site_name=site.name, task_type=TaskType.MONITOR, site_id='{{.SITE_ID}}');
+        print(f'結果: {\"成功\" if result.success else \"失敗\"}');
+        \""
+    requires:
+      vars: [SITE_ID]
+
+  # ====================
+  # テスト
+  # ====================
+  test:
+    desc: 全テストを実行
+    cmds:
+      - "{{.PYTEST}} tests/ -v"
+
+  test:unit:
+    desc: ユニットテストのみ実行
+    cmds:
+      - "{{.PYTEST}} tests/ -v -m 'not integration'"
+
+  test:integration:
+    desc: 統合テストのみ実行
+    cmds:
+      - "{{.PYTEST}} tests/ -v -m integration"
+
+  test:cov:
+    desc: カバレッジ付きでテスト実行
+    cmds:
+      - "{{.PYTEST}} tests/ --cov=src --cov-report=html --cov-report=term"
+
+  test:e2e:
+    desc: Playwright E2Eテストを実行
+    cmds:
+      - "{{.PYTEST}} src/generated_tests/playwright/ -v"
+
+  test:scenario:
+    desc: シナリオ監視のテストを実行
+    cmds:
+      - "{{.PYTEST}} tests/test_scenario_monitor.py -v -s"
+
+  test:file:
+    desc: 特定のテストファイルを実行（FILE必須）
+    cmds:
+      - "{{.PYTEST}} {{.FILE}} -v -s"
+    requires:
+      vars: [FILE]
+
+  # ====================
+  # コード品質
+  # ====================
+  lint:
+    desc: コードの静的解析
+    cmds:
+      - .venv/bin/ruff check src/ tests/
+      - .venv/bin/black --check src/ tests/
+
+  format:
+    desc: コードのフォーマット
+    cmds:
+      - .venv/bin/black src/ tests/
+      - .venv/bin/ruff check --fix src/ tests/
+
+  typecheck:
+    desc: 型チェック
+    cmds:
+      - .venv/bin/mypy src/
+
+  check:
+    desc: lint + typecheck を実行
+    cmds:
+      - task lint
+      - task typecheck
+
+  # ====================
+  # 認証情報
+  # ====================
+  credential:show:
+    desc: サイトの認証情報を表示（SITE_ID必須）
+    cmds:
+      - "{{.PYTHON}} -c \"
+        from src.browser_agent.site_config import SiteConfigManager;
+        config = SiteConfigManager();
+        site = config.get_site('{{.SITE_ID}}');
+        cred = config.get_credential('{{.SITE_ID}}');
+        if cred:
+          print(f'サイト: {site.name}');
+          print(f'Username: {cred.username}');
+          print(f'Password: {cred.password}');
+        else:
+          print('認証情報が見つかりません');
+        \""
+    requires:
+      vars: [SITE_ID]
+
+  # ====================
+  # デバッグ
+  # ====================
+  debug:
+    desc: デバッグスクリプトを実行（SCRIPT必須）
+    cmds:
+      - "{{.PYTHON}} debug/{{.SCRIPT}}"
+    requires:
+      vars: [SCRIPT]
+
+  debug:db:
+    desc: データベース接続テスト
+    cmds:
+      - "{{.PYTHON}} debug/db_check.py"
+
+  # ====================
+  # クリーンアップ
+  # ====================
+  clean:
+    desc: キャッシュとビルドファイルを削除
+    cmds:
+      - rm -rf .pytest_cache
+      - rm -rf htmlcov
+      - rm -rf .coverage
+      - rm -rf .mypy_cache
+      - rm -rf .ruff_cache
+      - find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+      - echo "クリーンアップ完了"
+
+  clean:screenshots:
+    desc: スクリーンショットを削除
+    cmds:
+      - rm -rf screenshots/*.png
+      - rm -rf storage/screenshots/*.png
+      - echo "スクリーンショットを削除しました"
+
+  clean:generated:
+    desc: 生成されたテストファイルを削除
+    cmds:
+      - rm -rf src/generated_tests/playwright/*.py
+      - rm -rf src/generated_tests/explorer/*.py
+      - rm -rf src/generated_tests/conversation/*.py
+      - echo "生成テストを削除しました"
+
+  clean:all:
+    desc: 全てのキャッシュ・生成ファイルを削除
+    cmds:
+      - task clean
+      - task clean:screenshots
+      - task clean:generated
+
+  # ====================
+  # ヘルプ
+  # ====================
+  help:
+    desc: 利用可能なタスク一覧を表示
+    cmds:
+      - task --list
+
+  default:
+    desc: デフォルトタスク（ヘルプ表示）
+    cmds:
+      - task help

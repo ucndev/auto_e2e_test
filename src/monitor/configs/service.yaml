@@ -1,0 +1,20 @@
+# Service層監視設定（ECS/EC2/RDS ヘルスチェック）
+# AWS認証情報が設定されている場合のみ有効化してください
+
+targets: []
+
+# ECS サービス例:
+# - type: "ecs"
+#   cluster: "my-cluster"
+#   service: "my-service"
+#   region: "ap-northeast-1"
+#
+# EC2 インスタンス例:
+# - type: "ec2"
+#   instance_id: "i-0123456789abcdef0"
+#   region: "ap-northeast-1"
+#
+# RDS インスタンス例:
+# - type: "rds"
+#   db_instance: "my-database"
+#   region: "ap-northeast-1"

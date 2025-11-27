@@ -1,0 +1,13 @@
+# AWS/GCP監視設定
+# AWS認証情報が設定されている場合のみ有効化してください
+
+targets: []
+
+# AWS監視例（認証情報設定後に有効化）:
+# - provider: "aws"
+#   service: "ec2"
+#   region: "ap-northeast-1"
+#
+# - provider: "aws"
+#   service: "s3"
+#   region: "ap-northeast-1"

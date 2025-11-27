@@ -1,0 +1,17 @@
+targets:
+- expected_status: 200
+  method: GET
+  timeout: 10
+  url: https://www.google.com
+- expected_status: 200
+  method: GET
+  timeout: 5
+  url: https://www.github.com
+- expected_status: 200
+  method: GET
+  timeout: 5
+  url: https://httpbin.org/status/200
+- expected_status: 200
+  method: GET
+  timeout: 10
+  url: https://news.livedoor.com/

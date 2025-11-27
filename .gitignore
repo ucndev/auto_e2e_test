@@ -1,0 +1,179 @@
+# ====================
+# Python
+# ====================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ====================
+# 仮想環境
+# ====================
+.venv/
+venv/
+env/
+ENV/
+
+# ====================
+# テスト・カバレッジ
+# ====================
+.pytest_cache/
+htmlcov/
+.coverage
+*.cover
+.tox/
+.nox/
+
+# ====================
+# IDE・エディタ
+# ====================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+
+# ====================
+# OS
+# ====================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ====================
+# データベース
+# ====================
+*.db
+*.sqlite
+*.sqlite3
+
+# ====================
+# 環境変数・シークレット
+# ====================
+.env
+.env.local
+.env.*.local
+
+# ====================
+# ログ
+# ====================
+*.log
+logs/
+
+# ====================
+# ストレージ（実行時生成データ）
+# ====================
+# スクリーンショット
+screenshots/
+storage/screenshots/
+
+# Playwrightセッション
+storage/playwright_sessions/
+
+# ブラウザセッション
+storage/browser_sessions/
+
+# エージェント実行結果
+storage/agent_results/
+
+# 探索結果
+storage/exploration_results/
+
+# レポート
+storage/reports/
+
+# スケジューラ
+storage/scheduler/
+
+# テストシナリオ（実行時生成）
+storage/test_scenarios/
+
+# サイトシナリオ（実行時生成）
+storage/site_scenarios/
+
+# 暗号化キー（セキュリティ）
+storage/.master_key
+
+# 認証情報（暗号化済みだがignore推奨）
+storage/explorer/secrets.enc
+
+# サイト設定（ローカル固有）
+storage/explorer/sites.json
+
+# ブラウザエージェント
+storage/browser_agent/
+
+# ====================
+# 生成されたテストコード
+# ====================
+src/generated_tests/playwright/*.py
+!src/generated_tests/playwright/__init__.py
+src/generated_tests/explorer/*.py
+!src/generated_tests/explorer/__init__.py
+src/generated_tests/conversation/*.py
+!src/generated_tests/conversation/__init__.py
+
+# ====================
+# FAISS・RAGインデックス
+# ====================
+data/
+*.faiss
+*.index
+
+# ====================
+# キャッシュ
+# ====================
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# ====================
+# 依存関係ロックファイル
+# ====================
+# uv.lockはコミット推奨だが、環境によっては除外
+# uv.lock
+
+# ====================
+# Claude Code
+# ====================
+.claude/
+CLAUDE.md
+requirements.md
+
+# ====================
+# 一時ファイル・ゴミ
+# ====================
+*.tmp
+*.temp
+*.bak
+*.orig
+=*
+
+# ====================
+# デバッグ用（開発者のみ使用）
+# ====================
+debug/
+
+# ====================
+# ドキュメント内部用（issue管理）
+# ====================
+docs/issue/ 
+
+# ====================
+# gitkeep以外のプレースホルダー
+# ====================
+!.gitkeep
+!**/.gitkeep

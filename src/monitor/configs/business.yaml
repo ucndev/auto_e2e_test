@@ -1,0 +1,10 @@
+# Business層監視設定（Playwright E2Eテスト）
+# Playwrightテストが作成されたら有効化してください
+
+targets: []
+
+# 例:
+# - test_file: "src/generated_tests/playwright/test_login.py"
+#   timeout: 120
+# - test_file: "src/generated_tests/playwright/test_checkout.py"
+#   timeout: 180
